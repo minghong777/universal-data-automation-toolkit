@@ -1,10 +1,24 @@
 # Universal Data Automation Toolkit
 
-## Live Demo
+**A self-serve browser tool that lets operations teams clean spreadsheets, convert files, extract PDF text and tables, and package renamed attachments — with previews, safety checks, and no command line.**
+
+Monthly sales exports, invoice PDFs, and inconsistently named attachments often sit with people who do not write Python. This project turns those repetitive file tasks into four guided workflows. Users review original files, inspect the result, and download CSV, Excel, TXT, or ZIP. Original uploads are never renamed or overwritten.
+
+**Who benefits:** operations, finance-support, and client-service staff who currently clean files by hand, and the engineers or analysts who otherwise field those requests.
+
+**Verified sample results** (fictional data, produced by the same services the app uses):
+
+- Combining `sales_january.csv` and `sales_february.xlsx` turns **6 input rows into 4** after one blank row and one duplicate row are removed. Order ID `001` keeps its leading zeros. One missing region stays visible instead of being filled in.
+- The fictional invoice PDF yields existing text and **one detected table**. A scanned/image-only PDF is flagged because it has no text layer. **OCR is not included.**
+- The file organizer previews prefixes, find/replace, numbering, and folder rules, then downloads a **new ZIP**. Source files stay unchanged.
+
+This is an independent portfolio project by **Ming-Hong Wei (魏名宏)** for job applications in FinTech and Web3 business development, growth, and client relationship roles. It uses synthetic data and is not a claim of paid client work. See the [portfolio case study](PORTFOLIO.md).
+
+## Live demo
 
 **[Open the Live Streamlit Demo →](https://minghong-data-toolkit.streamlit.app/)**
 
-Note: This demo is hosted on Streamlit Community Cloud and may take a moment to wake up after a period of inactivity.
+The demo is hosted on Streamlit Community Cloud and may take a moment to wake after inactivity.
 
 1. Select **Clean & merge** in the sidebar (expand the sidebar on mobile).
 2. Keep **Try with sample data** selected and review the original sales files.
@@ -13,32 +27,25 @@ Note: This demo is hosted on Streamlit Community Cloud and may take a moment to 
 
 No account or API key is required. PDF extraction uses existing text layers; OCR is not included.
 
-## Project Overview
+> Every workflow offers **Try with sample data** and **Upload your own files**. Public uploads are intended for non-sensitive test files only. This is a portfolio demonstration, not a confidential-data service. Read the [data-handling limitations](docs/PRIVACY.md) before using your own files.
 
-**Reusable Python workflows for spreadsheet cleaning, file conversion, PDF extraction, and file organization.**
-
-A functional portfolio application that demonstrates how common manual data tasks can become repeatable workflows. Built with Streamlit and UI-independent Python modules, with realistic fictional inputs, downloadable outputs, and automated tests.
-
-> Every workflow offers **Try with sample data** and **Upload your own files**. Public uploads are intended for non-sensitive test files only. This is an independent portfolio project, not a confidential-data service or a claim of paid client work. Read the [data-handling limitations](docs/PRIVACY.md) before using your own files.
-
-## Key Features
+## What the tool does
 
 - **Clean & merge:** merge compatible CSV/XLSX files, standardize headers, trim text, remove empty/duplicate rows, filter, sort, and preview changes.
 - **Data quality:** identify duplicates, report missing cells, and compare before/after tables and modification counts.
 - **Convert files:** convert CSV or a selected Excel worksheet to CSV/XLSX, or export compatible flat JSON records to a spreadsheet.
 - **Extract PDF:** extract existing text and detected tables; flag pages without a text layer. OCR is not included.
 - **Organize files:** preview prefixes, find/replace, numbering, and extension or prefix-rule folders, then download a ZIP.
+- **Safety guards:** size and count limits, filename and path checks, workbook archive checks, formula-like CSV protection, and leading-zero ID preservation by keeping spreadsheet values as text.
 
-Original uploads are never renamed or overwritten. Missing values are reported rather than fabricated. See [sample files](samples/README.md), [screenshots](docs/screenshots/README.md), and the [portfolio entry](PORTFOLIO.md).
+Missing values are reported rather than fabricated. See [sample files](samples/README.md), [screenshots](docs/screenshots/README.md), [business use cases](CLIENT_USE_CASES.md), and the [portfolio case study](PORTFOLIO.md).
 
-## Example Use Cases
+## Example workflows
 
 1. **Consolidate monthly sales exports:** use the supplied sales samples. Six input rows become four after one blank and one duplicate row are removed. ID `001` remains intact, and one missing region remains visible. Inspect before/after results, optionally filter or sort, and download CSV/XLSX.
 2. **Prepare data for spreadsheet review:** use the customers JSON sample or a selected XLSX worksheet. Nested JSON and malformed files produce validation errors.
-3. **Reduce copying from text-based invoices:** the fictional invoice contains one detectable table and text. Text/page exports and table ZIP outputs are available. Select `scanned_invoice.pdf` in the sample dropdown to see the OCR warning without uploading a file.
+3. **Reduce copying from text-based invoices:** the fictional invoice contains one detectable table and text. Text/page exports and table ZIP outputs are available. Select `scanned_invoice.pdf` in the sample dropdown to see the no-text-layer warning without uploading a file.
 4. **Prepare consistently named attachments:** select naming and folder rules, inspect the destination preview, confirm it, and download a new ZIP. Changing the plan resets confirmation.
-
-The portfolio includes a [60-second walkthrough](PORTFOLIO.md) and [client use-case mapping](CLIENT_USE_CASES.md).
 
 ## Screenshots
 
@@ -59,7 +66,9 @@ The portfolio includes a [60-second walkthrough](PORTFOLIO.md) and [client use-c
 
 </details>
 
-## Technologies Used
+## Technical architecture
+
+The browser interface is Streamlit. Processing lives in UI-independent Python modules so the same cleaning, conversion, PDF, and ZIP logic can be tested without the web app.
 
 - **Python:** reusable processing modules independent of the interface.
 - **Streamlit:** browser interface, sample/upload modes, and session controls; hosted on Streamlit Community Cloud.
@@ -68,7 +77,23 @@ The portfolio includes a [60-second walkthrough](PORTFOLIO.md) and [client use-c
 - **defusedxml:** hardened XML parsing for Excel inputs.
 - **pytest:** automated processing and application checks.
 
-## How to Run Locally
+```text
+app.py                    Streamlit UI with samples and uploads
+toolkit/                  Processing, session state and inline download services
+tests/                    Service, safety and Streamlit AppTest checks
+samples/input/            Fictional CSV, XLSX, JSON and PDFs
+samples/output/           Outputs generated by the actual services
+scripts/                  Browser smoke test and release review helper
+docs/screenshots/         Curated screenshots and capture guidance
+docs/DEPLOYMENT.md        Streamlit Community Cloud instructions
+docs/PUBLISHING.md        Repository update and GitHub notes
+PORTFOLIO.md              Job-application portfolio case study
+CLIENT_USE_CASES.md       Operational use cases mapped to implemented features
+```
+
+The application does not require a paid API, database, external integration, or always-on background worker. It currently has no live API connectors, email ingestion, OCR, or AI classification.
+
+## How to run locally
 
 Repository: [minghong777/universal-data-automation-toolkit](https://github.com/minghong777/universal-data-automation-toolkit).
 
@@ -77,11 +102,7 @@ git clone https://github.com/minghong777/universal-data-automation-toolkit.git
 cd universal-data-automation-toolkit
 ```
 
-The public repository includes the two-mode application. The hosted revision has been verified using fictional samples and uploads.
-
 Use **Python 3.12** to match the verified environment. The source targets Python 3.11+, but other versions have not been validated with this release's full dependency snapshot.
-
-After downloading or cloning this repository, open a terminal inside its project directory:
 
 ```bash
 python3.12 -m venv .venv
@@ -116,7 +137,7 @@ For externally managed system Python installations that reject `pip --user`, ins
 
 Both modes are enabled by default locally and on Community Cloud. No terminal flag is needed. An owner can explicitly set `TOOLKIT_ALLOW_UPLOADS=false` to temporarily disable uploads.
 
-Files are uploaded to the hosting server, not processed solely inside your browser. Do not upload credentials, account keys, confidential client documents or sensitive personal/financial records to this public demo. Originals are not modified. Session cleanup removes application references and resets controls; it does not erase downloaded files or guarantee immediate secure erasure of framework buffers.
+Files are uploaded to the hosting server, not processed solely inside your browser. Do not upload credentials, account keys, confidential documents or sensitive personal/financial records to this public demo. Originals are not modified. Session cleanup removes application references and resets controls; it does not erase downloaded files or guarantee immediate secure erasure of framework buffers.
 
 ## Tests and reproducible samples
 
@@ -126,7 +147,7 @@ Files are uploaded to the hosting server, not processed solely inside your brows
 .venv/bin/python scripts/release_check.py
 ```
 
-The sample generator intentionally regenerates only predefined fictional fixtures under `samples/`; do not store client documents there. The release check reviews Git candidate files and nested sample archives, not ignored local files. Tests rebuild generated fixtures in a temporary directory rather than overwriting committed samples. See [validation evidence](VALIDATION.md) and [release review](docs/RELEASE_REVIEW.md) for results and scope.
+The sample generator regenerates only predefined fictional fixtures under `samples/`. The release check reviews Git candidate files and nested sample archives, not ignored local files. Tests rebuild generated fixtures in a temporary directory rather than overwriting committed samples. See [validation evidence](VALIDATION.md) and [release review](docs/RELEASE_REVIEW.md) for results and scope.
 
 Optional real-browser testing uses the normal two-mode local server and Playwright:
 
@@ -139,23 +160,6 @@ Optional real-browser testing uses the normal two-mode local server and Playwrig
 Run the browser script with `--uploads` to exercise real fictional-file uploads, and run `scripts/browser_sessions.py` to check two independent sessions, clearing, malformed uploads and unchanged ZIP content. Both source modes are available in the normal server.
 
 This captures images in `docs/screenshots/` and local test outputs in ignored `artifacts/`. Google Chrome or Chromium is used if installed; otherwise the script uses Playwright's Chromium.
-
-## Project structure
-
-```text
-app.py                    Streamlit UI with samples and uploads
-toolkit/                  Processing, session state and inline download services
-tests/                    Service, safety and Streamlit AppTest checks
-samples/input/            Fictional CSV, XLSX, JSON and PDFs
-samples/output/           Outputs generated by the actual services
-scripts/                  Browser smoke test and release review helper
-docs/screenshots/         Curated screenshots and capture guidance
-docs/DEPLOYMENT.md         Streamlit Community Cloud instructions
-docs/PUBLISHING.md         Beginner-friendly Git and GitHub instructions
-PORTFOLIO.md              English Upwork description and demonstration
-```
-
-The processing modules are independent of Streamlit and can be adapted to client-specific scripts. The application does not require any paid API, database, external integration, or always-on background worker.
 
 ## Data rules and limitations
 
@@ -175,15 +179,15 @@ Application code does not intentionally persist uploads or put outputs in shared
 
 OpenPyXL uses temporary worksheet files internally during Excel exports. Explicit cleanup runs after success and failure; crash-proof secure erasure is not guaranteed. **Clear my session** removes the app's references and rotates upload controls; framework-owned buffers, garbage collection, browser copies, swap and provider behavior have separate lifecycles. Public visitors share a server process, not isolated containers.
 
-File limits are not a malware sandbox or a hard per-user resource quota. Complex documents or concurrent visitors can exhaust shared resources. Inline downloads add base64 memory overhead and are capped at 30 MiB per output. This public demo has no client authentication, durable storage, compliance certification or independent penetration test. See [PRIVACY.md](docs/PRIVACY.md) for the complete pre-publication risk statement and intended non-sensitive use.
+File limits are not a malware sandbox or a hard per-user resource quota. Complex documents or concurrent visitors can exhaust shared resources. Inline downloads add base64 memory overhead and are capped at 30 MiB per output. This public demo has no client authentication, durable storage, compliance certification or independent penetration test. See [PRIVACY.md](docs/PRIVACY.md) for the complete risk statement and intended non-sensitive use.
 
 ## Publish and deploy
 
-- [Publish a separate GitHub repository](docs/PUBLISHING.md) — exact commands, staging review, private-first upload and optional public visibility.
+- [Update the GitHub repository](docs/PUBLISHING.md) — clone location, checks, and notes for later updates.
 - [Deploy to Streamlit Community Cloud](docs/DEPLOYMENT.md) — Python version, dependencies, two-mode configuration, permissions and hosting/privacy limitations.
 
-Live portfolio demo: **https://minghong-data-toolkit.streamlit.app**. Verified on 2026-10-22 with fictional samples/uploads and two independent browser sessions. See [VALIDATION.md](VALIDATION.md) for the tested scope; public testing remains restricted to non-sensitive data.
+Live portfolio demo: **https://minghong-data-toolkit.streamlit.app**. Last documented hosted verification: 2026-10-22, using fictional samples/uploads and two independent browser sessions. See [VALIDATION.md](VALIDATION.md) for the tested scope; public testing remains restricted to non-sensitive data.
 
 ## License
 
-Source is **AGPL-3.0-or-later**; see [LICENSE](LICENSE). PyMuPDF has an AGPL/commercial licensing model. Review the intended distribution or hosting arrangement before adapting this stack for a closed-source client deliverable; a different PDF library or commercial license may be appropriate. [Upstream licensing information](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright).
+Source is **AGPL-3.0-or-later**; see [LICENSE](LICENSE). PyMuPDF has an AGPL/commercial licensing model. Review the intended distribution or hosting arrangement before adapting this stack for a closed-source deliverable; a different PDF library or commercial license may be appropriate. [Upstream licensing information](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright).

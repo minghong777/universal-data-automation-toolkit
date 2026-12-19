@@ -1,8 +1,8 @@
 # Update and verify the Streamlit Community Cloud app
 
-Owner-provided app URL: **https://minghong-data-toolkit.streamlit.app**.
+Live app URL: **https://minghong-data-toolkit.streamlit.app**.
 
-The owner approved and pushed the two-mode update. After a full Community Cloud reboot, hosted sample/upload and session tests passed on 2026-10-22. A GitHub commit alone is not proof of a healthy deployment; repeat the live checklist for future releases.
+The two-mode application is deployed from `minghong777/universal-data-automation-toolkit`, branch `main`, entrypoint `app.py`. After a full Community Cloud reboot, hosted sample/upload and session tests passed on 2026-10-22. A GitHub commit alone is not proof of a healthy deployment; repeat the live checklist for future releases.
 
 ## Before approving publication
 
@@ -23,7 +23,7 @@ Official guidance: [updating a Community Cloud app](https://docs.streamlit.io/de
 
 ## Live verification checklist
 
-Use only the committed fictional files, never private client files:
+Use only the committed fictional files, never private or confidential files:
 
 - Open each workflow and confirm both source-mode options are visible.
 - Clean & merge: upload January CSV + February XLSX; preview originals; obtain four cleaned rows; download CSV and Excel.
@@ -49,10 +49,10 @@ Run these **after each approved update is pushed and deployed**. The scripts han
 
 ## If creating another deployment
 
-Sign in at https://share.streamlit.io/, select the intended GitHub repository, branch `main`, entrypoint `app.py`, and Python 3.12. No credentials are required by this application. Review app visibility independently of repository visibility. Do not create a competing app when simply updating the owner's existing deployment.
+Sign in at https://share.streamlit.io/, select the intended GitHub repository, branch `main`, entrypoint `app.py`, and Python 3.12. No credentials are required by this application. Review app visibility independently of repository visibility. Do not create a competing app when simply updating the existing deployment.
 
 Cloud resources are finite, and local disk is not durable application storage. Do not promise continuous uptime or production capacity. The committed configuration does not force a loopback address; local commands explicitly bind `127.0.0.1`. The optional browser tooling is not a production dependency. No OCR engine is installed.
 
 ## Current verification status
 
-The app above passed the sample and real-upload smoke checks plus two-context session tests on 2026-10-22. Initial loading failed at the new PDF-preview import until the owner performed a full **Reboot app**; an ordinary page rerun did not fix it. If a future update imports new helpers and fails during hot reload, inspect logs and perform a full reboot before making further code changes. Verify the app again afterward.
+The app above passed the sample and real-upload smoke checks plus two-context session tests on 2026-10-22. Initial loading failed at the new PDF-preview import until a full **Reboot app**; an ordinary page rerun did not fix it. If a future update imports new helpers and fails during hot reload, inspect logs and perform a full reboot before making further code changes. Verify the app again afterward.

@@ -45,11 +45,11 @@ The separate session test creates two independent browser contexts and checks:
 5. ZIP contents match original input bytes; changed rename options reset confirmation.
 6. Remove an uploaded PDF via its visible Remove control; the previous extraction/download disappears.
 
-Ignored local reports live in `artifacts/browser-validation.json`, `artifacts/browser-upload-validation.json` and `artifacts/browser-session-validation.json`. These artifacts are not client storage and are not published.
+Ignored local reports live in `artifacts/browser-validation.json`, `artifacts/browser-upload-validation.json` and `artifacts/browser-session-validation.json`. These artifacts are local test output and are not published.
 
 ## Streamlit Community Cloud status
 
-Owner-provided URL: https://minghong-data-toolkit.streamlit.app.
+Live demo URL: https://minghong-data-toolkit.streamlit.app.
 
 **Hosted checks passed on 2026-10-22**, after the owner rebooted the app:
 

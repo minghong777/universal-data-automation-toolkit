@@ -14,4 +14,4 @@ All business names, customer names, identifiers, dates and amounts are synthetic
 
 `output/` contains cleaned/converted spreadsheets, extraction summaries, text and ZIP bundles produced by the real modules. Rebuild with `python generate_samples.py` from the repository root. This overwrites predefined fictional fixtures only.
 
-Do not put real client files in `samples/`: these directories are intentionally included in Git. Use ignored `private_data/` for private local inputs and inspect every staged file before publishing. Fictional fixtures are not evidence of work for real clients.
+Do not put private or confidential files in `samples/`: these directories are intentionally included in Git. Use ignored `private_data/` for private local inputs and inspect every staged file before publishing. Fictional fixtures are not evidence of work for real organizations.
