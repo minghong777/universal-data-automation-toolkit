@@ -1,23 +1,32 @@
-# 功能、工具與接案延伸
+# Business use cases
 
-這是一個本機檔案自動化作品，不需要付費 AI API，也不需要 24 小時運作。以下是可驗證的功能和可能的接案方向，不代表已經取得客戶或保證收入。
+This portfolio application helps non-technical operations teams complete common file tasks in a browser. The table below maps **implemented** features to operational problems. It does not claim paid client work, measured savings, or unimplemented extensions.
 
-| 功能 | 工具與作用 | 常見客戶問題 | 可延伸的小型案件 |
-|---|---|---|---|
-| Excel/CSV 合併清理 | Pandas 處理資料；OpenPyXL 讀寫 Excel | 每月匯出多個銷售／庫存報表，欄名不整齊、重複、缺值 | 固定一種供應商格式，輸出可匯入 ERP 的清單 |
-| 資料品質檢查 | Pandas 缺值統計、全列去重、前後比較 | CRM 名單有空白、重複，人工整理容易漏 | 加入客戶指定必填欄、產品編號規則和錯誤清單 |
-| 格式轉換 | Python JSON/CSV、Pandas、OpenPyXL | 系統只接受 CSV，但來源是 Excel 或 JSON | 把某一 API 回應轉成匯入範本；目前作品沒有 API 串接 |
-| PDF 文字／表格擷取 | PyMuPDF 找文字層與表格 | 固定版型報表需要重打成試算表 | 先拿 3–5 份樣本，針對單一版型增加欄位與驗證；目前沒有 OCR |
-| 批次命名與分類 | 標準函式庫、ZIP 記憶體串流 | 大量附件名稱混亂、依副檔名分類耗時 | 加日期／案件編號命名、依既定字首規則分類 |
-| 簡單操作介面 | Streamlit 預覽、選項、下載 | 客戶不會使用命令列 | 包成一個本機工具；多人登入／雲端部署是額外工作 |
-| 可重用與可靠性 | 模組分離、Pytest、AppTest | 每次處理要重寫、壞檔造成整個流程停止 | 定義固定輸入／輸出規格，交付程式、測試、操作說明 |
+| Operational problem | What the tool does today | What a reviewer can verify |
+|---|---|---|
+| Monthly CSV and Excel exports have messy headers, blank rows, or duplicates | Merge compatible files, standardize headers, trim text, remove empty/duplicate rows, report missing values, filter and sort | Sample sales files: 6 rows become 4; `001` keeps leading zeros; one missing region stays visible |
+| A downstream spreadsheet review needs CSV or Excel, but the source is JSON or another workbook | Convert CSV, one selected `.xlsx` worksheet, or compatible flat JSON to CSV/XLSX | Customers JSON sample exports cleanly; nested JSON and malformed CSV produce validation errors |
+| Staff retype text-based invoices into a spreadsheet | Extract existing PDF text and detected tables; flag pages with no text layer | Fictional invoice: text plus one detected table. Scanned sample: warning only. **OCR is not included** |
+| Attachments have inconsistent names or need simple folder grouping | Preview prefix, find/replace, numbering, and extension or prefix-rule folders, then download a new ZIP | Original files stay unchanged; confirmation is required before download |
+| Users cannot run Python locally | Streamlit workflows with sample mode, upload mode, previews, and downloads | Live demo and local run instructions in the README |
+| A one-off script is hard to trust or reuse | UI-independent modules, pytest coverage, documented limits | 63 automated tests; processing code lives in `toolkit/` |
 
-## 第一批工作怎麼挑
+## How to scope a similar operations request
 
-優先找一個輸入來源、一套規則、一個明確輸出的工作。例如：「把兩個固定格式的 CSV 合併，按 email 去重，輸出 Excel 並列出缺 email 的列」。本作品目前是整列去重；按 email／訂單號去重需要另外明確定義保留規則。
+Start with one input source, one rule set, and one expected output. Example: “Merge two fixed-format CSV files, remove exact duplicate rows, export Excel, and list rows with a missing region.”
 
-可以搜尋：CSV cleanup、Excel automation、JSON to CSV、PDF table extraction、batch file renaming、Python file processing。
+This application currently removes **exact whole-row duplicates**. Deduplicating by email or order ID would need an explicit keep-rule and is not implemented.
 
-交付前應先取得樣本，確認檔案量、欄位格式、去重規則、缺值處理和一份預期結果。把一次性工具、排程、上線部署、維護分開報價；不要承諾任何 PDF、任何網站都能自動處理。
+Before treating a workflow as production-ready, collect sample files, confirm volume, column formats, duplicate rules, missing-value handling, and one expected result. Keep one-off cleanup, scheduled jobs, authenticated hosting, and ongoing maintenance as separate scopes. Do not assume every PDF or every spreadsheet layout can be processed automatically.
 
-這份作品可作為未來 API 串接的資料處理底座，但目前沒有郵件處理、客戶帳號串接、即時資料來源、AI 分類或自動上傳第三方系統。
+## Current boundaries
+
+The application is a useful baseline for later integration work, but it currently has:
+
+- no live API connectors
+- no email or CRM account ingestion
+- no real-time data sources
+- no OCR or AI classification
+- no automatic upload to third-party systems
+
+Those items would be new work, specified and tested separately. See the [README limitations](README.md#data-rules-and-limitations) and [PRIVACY.md](docs/PRIVACY.md).

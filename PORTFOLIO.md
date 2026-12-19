@@ -1,64 +1,84 @@
-# Python Data Automation Toolkit | Excel, CSV, JSON & PDF Workflows
+# Portfolio case study: Universal Data Automation Toolkit
 
-## Concise English description
+**Candidate:** Ming-Hong Wei (魏名宏)  
+**Education:** Computer Science, National Dong Hwa University  
+**Target roles:** FinTech and Web3 business development, growth, and client relationship  
+**Live demo:** [minghong-data-toolkit.streamlit.app](https://minghong-data-toolkit.streamlit.app/)  
+**Repository:** [minghong777/universal-data-automation-toolkit](https://github.com/minghong777/universal-data-automation-toolkit)
 
-**Suggested Upwork entry:**
+This project shows that I can take a recurring operations problem, specify a usable workflow, implement it in Python, and explain both the result and the limits in language a non-technical stakeholder can review.
 
-I built a Python data automation toolkit for cleaning and merging spreadsheets, converting CSV/Excel/JSON, extracting text-based PDF content, and organizing files with preview-first ZIP exports. The Streamlit interface includes fictional demos, before-and-after previews, validation messages and reusable processing modules. Automated tests cover core workflows and safety checks. Visitors can use fictional samples or upload non-sensitive files in each workflow. This is an independent portfolio project using synthetic data.
+## The problem
 
-**Expanded project description:**
+Operations and client-support teams regularly receive CSV and Excel exports, JSON records, invoice PDFs, and batches of attachments. The usual workaround is manual cleanup: copy rows between spreadsheets, retype PDF tables, and rename files one by one. That work is slow, easy to get wrong, and risky when identifiers such as `001` lose leading zeros or when a scanned PDF is treated as if it contained extractable text.
 
-I built a reusable Python application that turns repetitive file-processing tasks into clear, repeatable workflows. It combines spreadsheet cleaning and merging, validated format conversion, text-based PDF extraction, and preview-based batch file organization in a Streamlit interface. Users can inspect results before downloading outputs, while original uploads remain unchanged. Each workflow offers fictional samples or user uploads, original/result previews, session-owned processing, inline downloads and a clear-session control. Public uploads are for non-sensitive testing only. This independent portfolio demonstration uses fictional datasets and includes automated tests, setup instructions, and documented limitations.
+Those teams often cannot run scripts. They need a browser tool with previews, clear errors, and downloads they can hand to the next person.
 
-## Key features
+## Who benefits
 
-- Merge compatible Excel/CSV exports, clean whitespace, remove duplicate/empty rows, and report missing values.
-- Inspect before/after previews, filter records and sort results.
-- Convert CSV, selected Excel worksheets, and compatible flat JSON to reusable CSV/XLSX outputs.
-- Extract PDF text and detected tables; explicitly flag pages that may need OCR.
-- Preview batch renames and extension/prefix-based folders, then download a new ZIP.
-- Validate malformed inputs, limit resource use and reject unsafe paths and naming collisions.
-- Protect exported spreadsheets from formula-like uploaded text.
-- Reuse UI-independent service modules for future client workflows.
-- Let visitors choose samples or their own files without terminal commands.
-- Keep PDF state per session and deliver outputs inline without shared server download URLs.
-- Clear current upload/result references and reset file controls with a dedicated button.
+- **Operations staff** who consolidate monthly reports and need a repeatable clean/merge step.
+- **Finance-support and client-service staff** who convert files or pull text and tables from text-based PDFs.
+- **Engineers and analysts** who currently receive ad-hoc cleanup requests and need a documented, testable baseline.
 
-## Technologies
+The public demo is for fictional or otherwise non-sensitive files. It is a portfolio demonstration, not a confidential-data service.
 
-Python 3.11+ (tested on 3.12), Streamlit, Pandas, OpenPyXL, PyMuPDF, DefusedXML, Pytest, standard-library ZIP/JSON/CSV and in-memory streams. No paid API required.
+## What I built
 
-## Suggested screenshots
+A Streamlit application with four self-serve workflows. Each workflow offers fictional sample data or a non-sensitive upload, shows the original input, and lets the user download the result.
 
-1. Overview: four workflows and a clear value proposition.
-2. Clean & merge: six input rows become four, with before/after previews and modification metrics.
-3. Missing-value report: one missing region visibly retained instead of invented.
-4. PDF extraction: fictional invoice text and detected table, plus a separate scanned-PDF warning.
-5. Organizer: original → destination preview and ZIP download after confirmation.
+| Workflow | Business outcome |
+|---|---|
+| Clean & merge | Combine compatible CSV/XLSX exports, trim text, drop blank and exact duplicate rows, report missing values, then filter or sort before download. |
+| Convert files | Turn CSV, one selected Excel worksheet, or compatible flat JSON into CSV or XLSX. Nested or malformed JSON is rejected with an explicit error. |
+| Extract PDF | Preview the first page, extract existing text and detected tables, and flag pages with no text layer. OCR is not included. |
+| Organize files | Preview prefix, find/replace, numbering, and extension or prefix-rule folders, then download a new ZIP. Originals are never renamed or overwritten. |
 
-Use fictional sample data in every image. Do not show real customer files, credentials or private paths.
+Safety and data-quality choices that matter to operations users:
 
-## 60-second demonstration script
+- Spreadsheet values stay as text so identifiers such as `001` keep leading zeros.
+- Missing facts stay visible; the tool does not invent replacements.
+- Uploads are bounded by file size, batch size, file count, row/column limits, PDF page limits, and workbook archive checks.
+- Filenames, ZIP destinations, and formula-like CSV text are validated or neutralized before download.
+- Users confirm a rename plan before the ZIP download is enabled. Changing the plan resets that confirmation.
 
-**0–8 seconds:** “This Python toolkit automates common spreadsheet and file tasks, with clear previews and reusable processing modules.”
+Processing modules are independent of the Streamlit interface and covered by automated tests. No paid API is required.
 
-**8–25 seconds:** Open Clean & merge with its fictional sample. “Here I combine a CSV and an Excel export. Six rows become four after trimming text and removing one duplicate and one blank row. IDs retain their leading zeros. Missing information stays visible.” Download the cleaned Excel file.
+## Verified results
 
-**25–35 seconds:** Open Convert files with its sample. “Structured JSON records can become a spreadsheet. Invalid or nested structures produce explicit errors.”
+These outcomes come from the committed fictional samples and the same services the app uses:
 
-**35–47 seconds:** Open Extract PDF with its sample. “I extract existing text and detected tables from this fictional invoice. Scanned pages are flagged for OCR; the app never fabricates missing data.”
+- January CSV + February Excel: **6 rows become 4**; one blank row and one duplicate row are removed; `001` is preserved; one missing region remains in the report.
+- Fictional invoice: **1 page**, existing text, and **1 detected table**, with a first-page visual preview.
+- Scanned invoice sample: no fabricated text or table; an explicit warning that pages without a text layer may need OCR.
+- Organizer: renamed copies and folders in a new ZIP; original file bytes unchanged.
 
-**47–57 seconds:** Open Organize files with its sample. “I preview numbered filenames and extension folders before downloading a ZIP. Originals remain unchanged.”
+Local automated checks: **63 tests passed**. Hosted sample/upload and two-session checks were last documented on 2026-10-22. Details: [VALIDATION.md](VALIDATION.md).
 
-**57–60 seconds:** “The project includes automated tests and documentation so these workflows can be adapted to a client's process.”
+## Why this is relevant to BD, growth, and client roles
+
+FinTech and Web3 teams sit between product, engineering, operations, and external partners. This project is evidence that I can:
+
+- Translate a messy operational request into a scoped workflow with inputs, rules, and acceptance examples.
+- Speak with engineers about Python modules, validation, tests, and deployment limits.
+- Speak with business users about previews, downloads, privacy constraints, and what the tool will not do.
+- Keep claims honest: no OCR, no live API connectors, no AI classification, and no confidential-data hosting.
+
+The current application is a file-automation baseline. It does not yet call external APIs or classify documents with AI. Those would be separate, scoped follow-on pieces of work.
 
 ## Honest scope
 
-This is a self-directed working sample, not paid client work. It demonstrates automation engineering, not guaranteed business savings, perfect PDF recognition, or unrestricted format support. Exact delivery scope and acceptance examples should be agreed before a client project. PyMuPDF's licensing must be reviewed before closed-source delivery.
+This is a self-directed working sample using synthetic data. It demonstrates workflow design, Python implementation, testing, and stakeholder-facing documentation. It does not claim guaranteed business savings, perfect PDF recognition, unrestricted format support, production multi-tenant security, or paid client delivery.
 
-## Captured demonstration images
+Supported inputs are documented in the [README](README.md): CSV, `.xlsx` (one worksheet), flat JSON, text-layer PDFs, and arbitrary files for rename/ZIP only. Legacy `.xls`, encrypted workbooks, nested JSON, and OCR are outside the current scope.
 
-The browser validation produces actual screenshots, not visual mockups:
+## Review in about one minute
+
+1. Open **Clean & merge** with sample data. Confirm six rows become four, `001` stays intact, and the missing region remains visible.
+2. Open **Convert files** and export the customers JSON sample to CSV or Excel.
+3. Open **Extract PDF**. Review the fictional invoice, then select `scanned_invoice.pdf` to see the no-text-layer warning.
+4. Open **Organize files**, review the destination preview, confirm it, and download the ZIP.
+
+Screenshots from the working application, using fictional samples only:
 
 - `docs/screenshots/01-overview.png`
 - `docs/screenshots/02-clean-merge.png`
@@ -67,6 +87,6 @@ The browser validation produces actual screenshots, not visual mockups:
 - `docs/screenshots/05-organizer.png`
 - `docs/screenshots/06-ocr-warning.png`
 
-## Public upload and deployment scope
+## Privacy and deployment notes
 
-Files travel to the hosting server. This is a demonstration with application-level session separation, not authenticated tenant isolation or secure document hosting. Internal Excel temporary resources are cleaned after normal success/failure, but instant secure erasure is not promised. No OCR or universal PDF accuracy is claimed. Local and hosted browser checks are reported in VALIDATION.md. The live two-mode application was verified with fictional uploads and two independent sessions on 2026-10-22; this does not certify confidential-data handling or production capacity.
+Files travel to the hosting server. Sessions are separated at the application level, not by per-visitor containers. Excel temporary resources are cleaned after normal success or failure; instant secure erasure is not promised. See [PRIVACY.md](docs/PRIVACY.md) and [DEPLOYMENT.md](docs/DEPLOYMENT.md).

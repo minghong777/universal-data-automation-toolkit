@@ -10,7 +10,7 @@ Reviewed on 2026-10-22. Existing public repository: `minghong777/universal-data-
 - User outputs and PDF preview images use inline data URIs rather than shared server media-file URLs. No shared user-data cache, database, static output directory or global result registry is used.
 - Original bytes are not altered; organizer output is a new ZIP with a preview-first confirmation tied to current names and content.
 - Securely created OpenPyXL worksheet temporary files are cleaned on normal success and failed save. Tests no longer overwrite the repository's generated sample fixtures.
-- README, Upwork copy, screenshots, privacy explanation and deployment instructions describe actual behavior and do not claim updated cloud acceptance prematurely.
+- README, portfolio case study, screenshots, privacy explanation and deployment instructions describe actual behavior and do not claim updated cloud acceptance prematurely.
 
 ## Verification
 

@@ -32,9 +32,9 @@ The application's source does not log uploaded contents or deliberately call thi
 4. **No client authentication:** the application has no user accounts, access audit, entitlement model or enterprise retention controls. Public visitors should upload fictional or otherwise non-sensitive material only.
 5. **User-controlled originals:** source files are never modified. ZIP members are renamed copies, not local filesystem moves; archives are not unpacked. The organizer can contain any opaque file type, so recipients should still treat downloaded contents with care.
 6. **Business limitations:** PDF/OCR accuracy, styles/formula preservation, schema compatibility and cleanup behavior are documented in the README. No missing facts are invented.
-7. **Licensing:** AGPL source licensing and PyMuPDF's licensing model still apply to hosting and client derivatives.
+7. **Licensing:** AGPL source licensing and PyMuPDF's licensing model still apply to hosting and later derivatives.
 
-For confidential client work, use a separately scoped authenticated deployment with process isolation, resource quotas, retention policies, monitoring and an independent security review. Owners can set `TOOLKIT_ALLOW_UPLOADS=false` in the server environment as a kill switch, leaving sample mode available. It defaults to `true`; no environment setting is needed for both public modes.
+For confidential operational data, use a separately scoped authenticated deployment with process isolation, resource quotas, retention policies, monitoring and an independent security review. Owners can set `TOOLKIT_ALLOW_UPLOADS=false` in the server environment as a kill switch, leaving sample mode available. It defaults to `true`; no environment setting is needed for both public modes.
 
 ## Verification scope
 
