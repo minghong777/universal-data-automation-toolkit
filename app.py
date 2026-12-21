@@ -6,7 +6,7 @@ import os
 import pandas as pd
 import streamlit as st
 from toolkit.safety import ValidationError, validate_batch
-from toolkit.tabular import read_table, sheet_names, columns, merge_tables, clean_table, profile, filter_sort, export_csv, export_excel
+from toolkit.tabular import read_table, read_table_with_meta, sheet_names, columns, merge_tables, align_and_merge_tables, suggest_column_mapping, data_quality_report, clean_table, profile, filter_sort, export_csv, export_excel
 from toolkit.pdf import extract_pdf, preview_pdf
 from toolkit.files import plan_files, build_zip, zip_outputs
 from toolkit.downloads import download_markup, image_markup
@@ -70,6 +70,9 @@ def download(label, data, filename, mime):
     # Inline URI belongs to this rendered session; no shared media-file endpoint.
     st.markdown(download_markup(label, data, filename, mime), unsafe_allow_html=True)
 
+def display_frame(df):
+    return df.astype(object).where(df.notna(), '—')
+
 def downloads(df, stem='processed'):
     c1, c2 = st.columns(2)
     with c1:
@@ -104,7 +107,7 @@ try:
         st.markdown('### Less manual work. More dependable data.')
         st.write('Clean spreadsheets, convert formats, extract PDF content, or organize attachments. Every workflow lets you try fictional samples or upload your own non-sensitive files.')
         a,b,c = st.columns(3)
-        a.metric('Workflows', '4'); b.metric('Ways to try', 'Samples or uploads'); c.metric('Paid APIs needed', '0')
+        a.metric('Workflows', '4'); b.metric('Mode', 'Sample / Upload'); c.metric('Paid APIs needed', '0')
         st.dataframe(pd.DataFrame([
             ['Clean & merge', 'Combine monthly exports and remove blanks or duplicates.'],
             ['Convert files', 'Convert CSV, Excel worksheets and flat JSON records.'],
@@ -114,29 +117,35 @@ try:
         st.info('Start with a workflow on the left. Samples are preloaded; choose “Upload your own files” to select files from your computer.')
         st.caption('Independent portfolio demonstration. All included businesses, names and amounts are fictional. Public uploads are for non-sensitive testing only.')
     elif page == 'Clean & merge':
-        st.write('Combine files with matching columns. Review originals, choose cleaning options, and inspect the result before downloading.')
+        st.write('Combine exports with aligned columns. Review originals, choose cleaning options, and inspect the result before downloading.')
         demo = source_mode('clean')
         items = uploads('Choose CSV or Excel files', ['csv','xlsx'], True, 'clean') if not demo else []
         files = demo_files(['sales_january.csv','sales_february.xlsx']) if demo else pairs(items) if items else []
         if files:
             if demo:sample_downloads(files)
-            originals = [table(name, data, f'clean_sheet_{i}') for i,(name,data) in enumerate(files)]
+            loaded = [read_table_with_meta(name, data) for name,data in files]
+            originals = [item[0] for item in loaded]
             with st.expander('Original data · preview each file', expanded=True):
                 for (name,_), frame in zip(files, originals):
-                    st.caption(name); st.dataframe(frame.head(100), hide_index=True)
+                    st.caption(name); st.dataframe(display_frame(frame.head(100)), hide_index=True)
             st.subheader('Choose cleaning options')
             normalize = st.checkbox('Standardize column names', True)
+            auto_mapping=suggest_column_mapping(originals) if normalize else [{str(c):str(c) for c in f.columns} for f in originals]
+            with st.expander('Column Mapping', expanded=len({tuple(f.columns) for f in originals})>1):
+                st.caption('Review the suggested canonical names before merging. Edit a destination to override the mapping.')
+                mappings=[]
+                for i,((name,_), frame, suggested) in enumerate(zip(files,originals,auto_mapping)):
+                    st.markdown(f'**{name}**')
+                    edited={}
+                    cols=st.columns(min(3,max(1,len(frame.columns))))
+                    for j,col in enumerate(frame.columns):
+                        edited[str(col)]=cols[j%len(cols)].text_input(str(col),value=suggested[str(col)],key=f'map_{epoch}_{i}_{j}')
+                    mappings.append(edited)
             frames=[]; header_changes=0
-            for frame in originals:
-                f=frame.copy(deep=True)
-                if normalize:
-                    normalized=columns(f.columns)
-                    header_changes+=sum(a!=b for a,b in zip(f.columns,normalized))
-                    f.columns=normalized
-                frames.append(f)
-            before=merge_tables(frames)
+            before=align_and_merge_tables(originals,mappings)
+            header_changes=sum(str(a)!=str(b) for mapping in mappings for a,b in mapping.items())
             with st.expander('Inspect duplicate input records'):
-                st.dataframe(before.loc[before.duplicated(keep=False)].head(100), hide_index=True)
+                st.dataframe(display_frame(before.loc[before.duplicated(keep=False)].head(100)), hide_index=True)
             a,b,c=st.columns(3)
             trim=a.checkbox('Trim whitespace',True); empty=b.checkbox('Remove empty rows',True); dedup=c.checkbox('Remove duplicate rows',True)
             case=st.selectbox('Text formatting',['unchanged','lower','upper','title'])
@@ -155,10 +164,16 @@ try:
             a,b,c=st.columns(3)
             a.metric('Input rows',len(before)); b.metric('Result rows',len(result)); c.metric('Duplicates removed',summary['duplicate_rows_removed'])
             left,right=st.columns(2)
-            left.subheader('Before'); left.dataframe(before.head(100),hide_index=True)
-            right.subheader('After'); right.dataframe(result.head(100),hide_index=True)
-            st.subheader('Modification summary'); st.json({**summary,'rows_removed_by_filter':len(after)-len(result)})
-            st.subheader('Missing-value report'); st.json(profile(result))
+            left.subheader('Before'); left.dataframe(display_frame(before.head(100)),hide_index=True)
+            right.subheader('After'); right.dataframe(display_frame(result.head(100)),hide_index=True)
+            st.subheader('Operations summary')
+            st.dataframe(pd.DataFrame([{'Metric':k.replace('_',' ').title(),'Value':v} for k,v in {**summary,'rows_removed_by_filter':len(after)-len(result)}.items()]),hide_index=True)
+            st.subheader('Missing-value / Column quality')
+            p=profile(result); st.columns(3)[0].metric('Rows',p['rows']); st.columns(3)[1].metric('Missing cells',p['missing_cells']); st.columns(3)[2].metric('Columns',p['columns'])
+            st.dataframe(pd.DataFrame([{'Column':k,'Missing values':v,'Fill rate':f'{(1-v/max(1,len(result))):.1%}'} for k,v in p['missing_by_column'].items()]),hide_index=True)
+            md_report,csv_report=data_quality_report([x[0] for x in files],[m['encoding'] or 'n/a' for _,m in loaded],mappings,before,result,summary)
+            download('Download Data Quality Report · Markdown',md_report,'data_quality_report.md','text/plain')
+            download('Download Data Quality Report · CSV',csv_report,'data_quality_report.csv','text/csv')
             downloads(result)
         else:
             st.info('Select one or more CSV/XLSX files above, or choose the sample-data mode.')
@@ -174,9 +189,9 @@ try:
                 with st.expander('Original file contents'):
                     st.code(data.decode('utf-8-sig')[:8000],language='json' if name.endswith('.json') else None)
                     st.caption('Text preview limited to the first 8,000 characters.')
-            st.dataframe(df.head(100),hide_index=True)
+            st.dataframe(display_frame(df.head(100)),hide_index=True)
             st.subheader('Export preview')
-            st.dataframe(df.head(100),hide_index=True)
+            st.dataframe(display_frame(df.head(100)),hide_index=True)
             st.success(f'{len(df):,} rows and {len(df.columns)} columns ready. Choose CSV or Excel below.')
             st.caption('Flat JSON objects need identical keys. Only the selected Excel worksheet is converted; layout and executable formulas are not preserved.')
             downloads(df,'converted')
@@ -197,14 +212,17 @@ try:
                 st.caption('First-page visual preview only. Extracted results below may include additional pages.')
             for warning in result.warnings:
                 st.warning(warning)
-            st.subheader('Extracted text by page'); st.dataframe(result.pages,hide_index=True)
+            if result.fields and any(result.fields.values()):
+                st.subheader('Invoice / receipt key fields')
+                st.dataframe(pd.DataFrame([{'Field':k.replace('_',' ').title(),'Value':v or '—'} for k,v in result.fields.items()]),hide_index=True)
+            st.subheader('Extracted text by page'); st.dataframe(display_frame(result.pages),hide_index=True)
             text='\n\n'.join(f'--- Page {r.page} ---\n{r.text}' for r in result.pages.itertuples())
             download('Download extracted text',text.encode('utf-8'),'extracted_text.txt','text/plain')
             downloads(result.pages,'pdf_pages')
             if result.tables:
                 outputs={}
                 for label,df in result.tables:
-                    st.subheader(label.replace('_',' ').title()); st.dataframe(df,hide_index=True)
+                    st.subheader(label.replace('_',' ').title()); st.dataframe(display_frame(df),hide_index=True)
                     outputs[label+'.csv']=export_csv(df); outputs[label+'.xlsx']=export_excel(df)
                 download('Download all tables (ZIP)',zip_outputs(outputs),'pdf_tables.zip','application/zip')
                 st.caption('Detected rows include possible headers. Generic column names avoid guessing.')

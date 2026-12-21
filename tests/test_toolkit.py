@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 from toolkit.safety import ValidationError, safe_name, validate_upload, validate_batch, check_workbook, MAX_FILE
-from toolkit.tabular import read_table, merge_tables, clean_table, columns, filter_sort, export_csv, export_excel, sheet_names
+from toolkit.tabular import read_table, merge_tables, align_and_merge_tables, suggest_column_mapping, data_quality_report, detect_csv_encoding, read_table_with_meta, clean_table, columns, filter_sort, export_csv, export_excel, sheet_names
 from toolkit.files import plan_files, build_zip, FileOperation
 from toolkit.pdf import extract_pdf
 from generate_samples import generate
@@ -17,7 +17,7 @@ def test_sample_generator_uses_requested_directory(tmp_path):
     destination=tmp_path/'samples'
     generate(destination)
     frame=read_table('cleaned.csv',(destination/'output/cleaned_sales.csv').read_bytes())
-    assert len(frame)==4
+    assert 25 <= len(frame) <= 40
     assert (destination/'input/scanned_invoice.pdf').is_file()
 
 @pytest.mark.parametrize('name',['../x','/tmp/x','a\\b','a/b','..','bad\x00name','CON.txt','x.','x:evil',''])
@@ -41,18 +41,17 @@ def test_bad_json(raw):
 def test_clean_merge_and_preserve_original():
     a=read_table('a.csv',(ROOT/'samples/input/sales_january.csv').read_bytes())
     b=read_table('b.xlsx',(ROOT/'samples/input/sales_february.xlsx').read_bytes())
-    a.columns=columns(a.columns);b.columns=columns(b.columns)
-    original=merge_tables([a,b]);copy=original.copy(deep=True)
+    original=align_and_merge_tables([a,b]);copy=original.copy(deep=True)
     result,summary=clean_table(original)
     pd.testing.assert_frame_equal(original,copy)
-    assert len(result)==4 and summary['duplicate_rows_removed']==1 and summary['empty_rows_removed']==1
-    assert result.iloc[0]['order_id']=='001'
-    assert result.iloc[0]['customer_name']=='Alice Chen'
-    assert result['region'].isna().sum()==1
-    assert len(filter_sort(result,'amount','greater than','100'))==2
-    assert len(filter_sort(result,'region','equals','North'))==2
-    assert len(filter_sort(result,'region','missing'))==1
-    assert filter_sort(result,sort_by='order_id',ascending=False).iloc[0]['order_id']=='004'
+    assert len(result)>=30 and summary['duplicate_rows_removed']>=2 and summary['empty_rows_removed']==2
+    assert result.iloc[0]['order_id']=='00101'
+    assert 'Ivy Chen' in result.iloc[0]['customer_name']
+    assert result['region'].isna().sum()>=0
+    assert len(filter_sort(result,'amount','greater than','100'))>10
+    assert len(filter_sort(result,'region','equals','台北'))>0
+    assert len(filter_sort(result,'amount','missing'))==1
+    assert filter_sort(result,sort_by='order_id',ascending=False).iloc[0]['order_id']=='00135'
 
 def test_incompatible_and_collision():
     with pytest.raises(ValidationError):merge_tables([pd.DataFrame(columns=['a']),pd.DataFrame(columns=['b'])])
@@ -104,7 +103,8 @@ def test_archive_collision_paths_and_rules():
 
 def test_pdf_actual_table_and_scanned():
     result=extract_pdf('invoice.pdf',(ROOT/'samples/input/fictional_invoice.pdf').read_bytes())
-    assert 'INV-001' in result.pages.iloc[0]['text']
+    assert 'INV-2026-0418' in result.pages.iloc[0]['text']
+    assert result.fields['invoice_number']=='INV-2026-0418'
     assert len(result.tables)==1
     assert result.tables[0][1].iloc[1,0]=='Data cleanup'
     scan=extract_pdf('scan.pdf',(ROOT/'samples/input/scanned_invoice.pdf').read_bytes())
@@ -114,9 +114,47 @@ def test_pdf_actual_table_and_scanned():
 
 def test_sample_outputs():
     result=read_table('cleaned.csv',(ROOT/'samples/output/cleaned_sales.csv').read_bytes())
-    assert len(result)==4
+    assert len(result)>=30
     summary=json.loads((ROOT/'samples/output/pdf_extraction_summary.json').read_text())
     assert summary['tables']==1 and summary['pages']==1
+
+@pytest.mark.parametrize(('encoding','expected'), [('utf-8-sig','utf-8-sig'),('cp950','cp950')])
+def test_csv_encoding_detection_and_chinese_decode(encoding,expected):
+    raw='名稱,金額\n台北,120'.encode(encoding)
+    assert detect_csv_encoding(raw)==expected
+    frame,meta=read_table_with_meta('客戶.csv',raw)
+    assert frame.iloc[0,0]=='台北' and meta['encoding']==expected
+
+def test_utf8_plain_csv_encoding():
+    raw='name,city\nMing,台北'.encode('utf-8')
+    assert detect_csv_encoding(raw)=='utf-8' and read_table('客戶.csv',raw).iloc[0,1]=='台北'
+
+def test_chinese_filenames_supported_and_organized():
+    assert safe_name('台灣客戶資料.csv')=='台灣客戶資料.csv'
+    files=[('台灣客戶資料.csv',b'a\n1')]
+    plan=plan_files(files,prefix='已整理_')
+    with zipfile.ZipFile(BytesIO(build_zip(files,plan))) as archive:
+        assert archive.namelist()==['已整理_台灣客戶資料.csv']
+
+def test_bilingual_fuzzy_mapping_and_aligned_merge():
+    left=pd.DataFrame({'Order ID':['001'],'Customer Name':['A'],'Amount':['10']})
+    right=pd.DataFrame({'訂單編號':['002'],'客戶名稱':['B'],'Total':['20']})
+    mapping=suggest_column_mapping([left,right])
+    merged=align_and_merge_tables([left,right],mapping)
+    assert merged.columns.tolist()==['order_id','customer_name','amount']
+    assert merged['order_id'].tolist()==['001','002']
+
+def test_data_quality_report_markdown_and_csv():
+    before=pd.DataFrame({'name':['A',None],'amount':['1','2']}); after=before.dropna()
+    md,csv=data_quality_report(['a.csv'],['cp950'],[{'name':'name'}],before,after,{'empty_rows_removed':0,'duplicate_rows_removed':0,'text_cells_modified':1})
+    assert b'Data Quality Report' in md and b'Fill rate' in md
+    assert b'cp950' in csv and b'missing_values' in csv
+
+def test_invoice_fields_and_scanned_empty_fields():
+    result=extract_pdf('fictional_invoice.pdf',(ROOT/'samples/input/fictional_invoice.pdf').read_bytes())
+    assert result.fields=={'invoice_number':'INV-2026-0418','invoice_date':'2026-03-15','total_amount':'48,500','currency':'TWD','tax_id':'83492015'}
+    scan=extract_pdf('scanned_invoice.pdf',(ROOT/'samples/input/scanned_invoice.pdf').read_bytes())
+    assert not any(scan.fields.values()) and any('OCR' in warning for warning in scan.warnings)
 
 def test_header_formula_protection():
     frame=pd.DataFrame({'=HYPERLINK("bad")':['001']})

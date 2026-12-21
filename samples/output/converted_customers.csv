@@ -1,3 +1,21 @@
-﻿customer_id,name,region
-C001,Alice Chen,North
-C002,Ben Lin,South
+﻿customer_id,name,city,tier,country
+C001,陳怡君 / Ivy Chen,新竹,Gold,Taiwan
+C002,林志明 / Jason Lin,台中,VIP,Taiwan
+C003,王雅婷 / Tina Wang,高雄,B2B,Taiwan
+C004,張家豪 / Kevin Chang,Singapore,Standard,Singapore
+C005,黃美玲 / May Huang,Hong Kong,Gold,Hong Kong
+C006,David Chen,Tokyo,VIP,Japan
+C007,Lily Wu,台北,B2B,Taiwan
+C008,王建國 / Peter Wang,新竹,Standard,Taiwan
+C009,陳怡君 / Ivy Chen,台中,Gold,Taiwan
+C010,林志明 / Jason Lin,高雄,VIP,Taiwan
+C011,王雅婷 / Tina Wang,Singapore,B2B,Singapore
+C012,張家豪 / Kevin Chang,Hong Kong,Standard,Hong Kong
+C013,黃美玲 / May Huang,Tokyo,Gold,Japan
+C014,David Chen,台北,VIP,Taiwan
+C015,Lily Wu,新竹,B2B,Taiwan
+C016,王建國 / Peter Wang,台中,Standard,Taiwan
+C017,陳怡君 / Ivy Chen,高雄,Gold,Taiwan
+C018,林志明 / Jason Lin,Singapore,VIP,Singapore
+C019,王雅婷 / Tina Wang,Hong Kong,B2B,Hong Kong
+C020,張家豪 / Kevin Chang,Tokyo,Standard,Japan

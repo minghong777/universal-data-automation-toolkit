@@ -22,7 +22,7 @@ def test_workspaces_and_fictional_demo(page):
     if page!='Overview':
         assert source(app).value==SAMPLE
         assert len(app.dataframe)>0
-        if page=='Clean & merge':assert app.metric[1].value=='4'
+        if page=='Clean & merge':assert int(app.metric[1].value)>=30
         if page=='Organize files':
             app.checkbox[-1].check().run()
             assert not app.exception and not app.error

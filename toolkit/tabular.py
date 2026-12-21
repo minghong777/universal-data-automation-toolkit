@@ -4,6 +4,7 @@ from itertools import chain
 import csv
 import json
 import re
+from difflib import SequenceMatcher
 import pandas as pd
 from openpyxl import load_workbook, Workbook
 from openpyxl.styles import Font, PatternFill
@@ -15,6 +16,28 @@ from .safety import ValidationError, validate_upload, check_workbook
 
 MAX_ROWS = 100_000
 MAX_COLUMNS = 200
+
+ALIASES = {
+    'order_id': ['order id','order_id','訂單編號','訂單號碼','訂單'],
+    'order_date': ['order date','date','日期','訂單日期'],
+    'customer_name': ['customer name','customer','客戶名稱','客戶','顧客'],
+    'channel': ['channel','通路','銷售通路'], 'region': ['region','地區','區域'],
+    'product': ['product','商品','產品'], 'amount': ['amount','total','金額','總額','金額合計'],
+    'status': ['status','狀態','訂單狀態'],
+}
+
+def detect_csv_encoding(data: bytes) -> str:
+    if data.startswith(b'\xef\xbb\xbf'): return 'utf-8-sig'
+    try:
+        data.decode('utf-8')
+        return 'utf-8'
+    except UnicodeDecodeError:
+        try: data.decode('cp950'); return 'cp950'
+        except UnicodeDecodeError: raise ValidationError('CSV encoding is unsupported. Use UTF-8, UTF-8-SIG, Big5 or CP950.')
+
+def read_table_with_meta(name: str, data: bytes, sheet: str | None = None):
+    frame = read_table(name, data, sheet)
+    return frame, {'encoding': detect_csv_encoding(data) if name.lower().endswith('.csv') else ('utf-8-sig' if name.lower().endswith('.json') else None)}
 
 def columns(names):
     out = [re.sub(r'[^\w]+', '_', str(n).strip().lower()).strip('_') or f'column_{i+1}' for i,n in enumerate(names)]
@@ -36,7 +59,7 @@ def read_table(name: str, data: bytes, sheet: str | None = None) -> pd.DataFrame
     suffix = validate_upload(name, data, {'.csv','.xlsx','.json'})
     try:
         if suffix == '.csv':
-            text = data.decode('utf-8-sig')
+            text = data.decode(detect_csv_encoding(data))
             reader = csv.reader(StringIO(text), strict=True)
             header = next(reader)
             rows = []
@@ -106,6 +129,54 @@ def merge_tables(frames):
         raise ValidationError('Merge requires identical column names. Standardize headers or select compatible files.')
     if sum(len(f) for f in frames)>MAX_ROWS:raise ValidationError('Merged result exceeds 100,000 rows.')
     return pd.concat([f.reindex(columns=expected) for f in frames],ignore_index=True)
+
+def _norm_header(value): return re.sub(r'[^a-z0-9\u4e00-\u9fff]+', '', str(value).casefold())
+
+def suggest_column_mapping(frames):
+    """Return per-frame source-to-canonical mapping using bilingual aliases."""
+    mapping=[]
+    aliases={_norm_header(alias): canonical for canonical, values in ALIASES.items() for alias in values}
+    for frame in frames:
+        local={}
+        for col in frame.columns:
+            normalized=_norm_header(col)
+            canonical=aliases.get(normalized)
+            if canonical is None:
+                matches=[(SequenceMatcher(None,normalized,key).ratio(),value) for key,value in aliases.items()]
+                score,value=max(matches,default=(0,None))
+                canonical=value if score>=0.78 else columns([col])[0]
+            local[str(col)]=canonical
+        mapping.append(local)
+    # Avoid accidental collisions by retaining original names for ambiguous mapped duplicates.
+    for local in mapping:
+        vals=list(local.values())
+        for val in set(vals):
+            if vals.count(val)>1:
+                for key,v in list(local.items()):
+                    if v==val: local[key]=columns([key])[0]
+    return mapping
+
+def align_and_merge_tables(frames, mapping=None):
+    if not frames: raise ValidationError('No tables selected.')
+    mapping=mapping or suggest_column_mapping(frames)
+    if len(mapping)!=len(frames): raise ValidationError('Column mapping does not match input files.')
+    aligned=[]
+    for frame,rename in zip(frames,mapping):
+        out=frame.rename(columns=rename).copy()
+        if out.columns.duplicated().any(): raise ValidationError('Column mapping creates duplicate destination names.')
+        aligned.append(out)
+    keys=list(dict.fromkeys(c for f in aligned for c in f.columns))
+    return pd.concat([f.reindex(columns=keys) for f in aligned],ignore_index=True)
+
+def data_quality_report(files, encodings, mapping, before, result, summary):
+    missing=before.isna().sum().astype(int)
+    quality=pd.DataFrame([{'column':c,'missing_values':int(n),'fill_rate':(1-n/len(before)) if len(before) else 1.0} for c,n in missing.items()])
+    detail={'input_files':', '.join(files),'encodings':', '.join(encodings),'schema_alignment':json.dumps(mapping,ensure_ascii=False),'input_rows':len(before),'output_rows':len(result),**summary}
+    rows=[{'metric':k,'value':str(v)} for k,v in detail.items()]+[{'metric':f'missing_values:{r.column}','value':str(r.missing_values)} for r in quality.itertuples()]+[{'metric':f'fill_rate:{r.column}','value':f'{r.fill_rate:.1%}'} for r in quality.itertuples()]
+    csv= pd.DataFrame(rows).to_csv(index=False,lineterminator='\n').encode('utf-8-sig')
+    table='| Column | Missing values | Fill rate |\n|---|---:|---:|\n'+'\n'.join(f"| {r['column']} | {r['missing_values']} | {r['fill_rate']:.1%} |" for r in quality.to_dict('records'))
+    md='# Data Quality Report\n\n'+'\n'.join(f'- **{k}**: {v}' for k,v in detail.items())+'\n\n## Column quality\n\n'+table+'\n'
+    return md.encode('utf-8'),csv
 
 def profile(df):
     return {'rows':len(df),'columns':len(df.columns),'duplicate_rows':int(df.duplicated().sum()),

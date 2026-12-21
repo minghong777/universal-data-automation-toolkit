@@ -1,12 +1,142 @@
 [
   {
     "customer_id": "C001",
-    "name": "Alice Chen",
-    "region": "North"
+    "name": "陳怡君 / Ivy Chen",
+    "city": "新竹",
+    "tier": "Gold",
+    "country": "Taiwan"
   },
   {
     "customer_id": "C002",
-    "name": "Ben Lin",
-    "region": "South"
+    "name": "林志明 / Jason Lin",
+    "city": "台中",
+    "tier": "VIP",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C003",
+    "name": "王雅婷 / Tina Wang",
+    "city": "高雄",
+    "tier": "B2B",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C004",
+    "name": "張家豪 / Kevin Chang",
+    "city": "Singapore",
+    "tier": "Standard",
+    "country": "Singapore"
+  },
+  {
+    "customer_id": "C005",
+    "name": "黃美玲 / May Huang",
+    "city": "Hong Kong",
+    "tier": "Gold",
+    "country": "Hong Kong"
+  },
+  {
+    "customer_id": "C006",
+    "name": "David Chen",
+    "city": "Tokyo",
+    "tier": "VIP",
+    "country": "Japan"
+  },
+  {
+    "customer_id": "C007",
+    "name": "Lily Wu",
+    "city": "台北",
+    "tier": "B2B",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C008",
+    "name": "王建國 / Peter Wang",
+    "city": "新竹",
+    "tier": "Standard",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C009",
+    "name": "陳怡君 / Ivy Chen",
+    "city": "台中",
+    "tier": "Gold",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C010",
+    "name": "林志明 / Jason Lin",
+    "city": "高雄",
+    "tier": "VIP",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C011",
+    "name": "王雅婷 / Tina Wang",
+    "city": "Singapore",
+    "tier": "B2B",
+    "country": "Singapore"
+  },
+  {
+    "customer_id": "C012",
+    "name": "張家豪 / Kevin Chang",
+    "city": "Hong Kong",
+    "tier": "Standard",
+    "country": "Hong Kong"
+  },
+  {
+    "customer_id": "C013",
+    "name": "黃美玲 / May Huang",
+    "city": "Tokyo",
+    "tier": "Gold",
+    "country": "Japan"
+  },
+  {
+    "customer_id": "C014",
+    "name": "David Chen",
+    "city": "台北",
+    "tier": "VIP",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C015",
+    "name": "Lily Wu",
+    "city": "新竹",
+    "tier": "B2B",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C016",
+    "name": "王建國 / Peter Wang",
+    "city": "台中",
+    "tier": "Standard",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C017",
+    "name": "陳怡君 / Ivy Chen",
+    "city": "高雄",
+    "tier": "Gold",
+    "country": "Taiwan"
+  },
+  {
+    "customer_id": "C018",
+    "name": "林志明 / Jason Lin",
+    "city": "Singapore",
+    "tier": "VIP",
+    "country": "Singapore"
+  },
+  {
+    "customer_id": "C019",
+    "name": "王雅婷 / Tina Wang",
+    "city": "Hong Kong",
+    "tier": "B2B",
+    "country": "Hong Kong"
+  },
+  {
+    "customer_id": "C020",
+    "name": "張家豪 / Kevin Chang",
+    "city": "Tokyo",
+    "tier": "Standard",
+    "country": "Japan"
   }
 ]

@@ -1,5 +1,36 @@
-﻿order_id,customer_name,region,amount
-001,Alice Chen,North,125.50
-002,Ben Lin,South,80
-003,Cara Wu,North,210
-004,Dana Lee,,95
+﻿order_id,order_date,customer_name,channel,region,product,amount,status
+00101,2026-01-02,陳怡君 / Ivy Chen,官網,新竹,茶葉禮盒,917.00,已出貨
+00102,2026-01-03,林志明 / Jason Lin,Shopify,台中,Cloud migration,1054.00,已出貨
+00103,2026-01-04,王雅婷 / Tina Wang,官網,高雄,Industrial sensor,1191.00,處理中
+00104,2026-01-05,張家豪 / Kevin Chang,Shopify,台北,咖啡豆,1328.00,已出貨
+00105,2026-01-06,黃美玲 / May Huang,官網,新竹,Data platform support,1465.00,已出貨
+00106,2026-01-07,David Chen,Shopify,台中,鳳梨酥禮盒,1602.00,處理中
+00107,2026-01-08,Lily Wu,官網,高雄,API integration,1739.00,已出貨
+00108,2026-01-09,王建國 / Peter Wang,Shopify,台北,Office supplies,1876.00,已出貨
+00109,2026-01-10,陳怡君 / Ivy Chen,官網,新竹,茶葉禮盒,2013.00,處理中
+00110,2026-01-11,林志明 / Jason Lin,Shopify,台中,Cloud migration,2150.00,已出貨
+00111,2026-01-12,王雅婷 / Tina Wang,官網,高雄,Industrial sensor,2287.00,已出貨
+00112,2026-01-13,張家豪 / Kevin Chang,Shopify,台北,咖啡豆,2424.00,處理中
+00113,2026-01-14,黃美玲 / May Huang,官網,新竹,Data platform support,2561.00,已出貨
+00114,2026-01-15,David Chen,Shopify,台中,鳳梨酥禮盒,2698.00,已出貨
+00115,2026-01-16,Lily Wu,官網,高雄,API integration,2835.00,處理中
+00116,2026-01-17,王建國 / Peter Wang,Shopify,台北,Office supplies,2972.00,已出貨
+00117,2026-01-18,陳怡君 / Ivy Chen,官網,新竹,茶葉禮盒,3109.00,已出貨
+00118,2026-01-19,林志明 / Jason Lin,Shopify,台中,Cloud migration,3246.00,處理中
+00119,2026-02-20,王雅婷 / Tina Wang,Shopee,Singapore,Industrial sensor,3251.00,完成
+00120,2026-02-21,張家豪 / Kevin Chang,B2B,台北,咖啡豆,3370.00,完成
+00121,2026-02-22,黃美玲 / May Huang,Shopee,新竹,Data platform support,3489.00,處理中
+00122,2026-02-23,David Chen,B2B,台南,鳳梨酥禮盒,3608.00,完成
+00123,2026-02-24,Lily Wu,Shopee,Singapore,API integration,3727.00,完成
+00124,2026-02-25,,B2B,台北,Office supplies,3846.00,處理中
+00125,2026-02-26,陳怡君 / Ivy Chen,Shopee,新竹,茶葉禮盒,3965.00,完成
+00126,2026-02-27,林志明 / Jason Lin,B2B,台南,Cloud migration,4084.00,完成
+00127,2026-02-28,王雅婷 / Tina Wang,Shopee,Singapore,Industrial sensor,4203.00,處理中
+00128,2026-02-01,張家豪 / Kevin Chang,B2B,台北,咖啡豆,4322.00,完成
+00129,2026-02-02,黃美玲 / May Huang,Shopee,新竹,Data platform support,4441.00,完成
+00130,2026-02-03,David Chen,B2B,台南,鳳梨酥禮盒,4560.00,處理中
+00131,2026-02-04,Lily Wu,Shopee,Singapore,API integration,,完成
+00132,2026-02-05,王建國 / Peter Wang,B2B,台北,Office supplies,4798.00,完成
+00133,2026-02-06,陳怡君 / Ivy Chen,Shopee,新竹,茶葉禮盒,4917.00,處理中
+00134,2026-02-07,林志明 / Jason Lin,B2B,台南,Cloud migration,5036.00,完成
+00135,2026-02-08,王雅婷 / Tina Wang,Shopee,Singapore,Industrial sensor,5155.00,完成

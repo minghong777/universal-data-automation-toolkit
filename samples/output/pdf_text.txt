@@ -1,11 +1,15 @@
 FICTIONAL INVOICE - DEMO ONLY
 
-Invoice INV-001 | Sample Studio | 2026-01-15
+Vendor: Formosa Digital Solutions Ltd. | Invoice No: INV-2026-0418
+Date: 2026-03-15 | Tax ID / ····: 83492015
 
 
 
   Service                                Qty             Amount
 
-  Data cleanup                         1                 125.50
+  Data cleanup                         1                 38,500
 
-  Report export                         1                 80.00
+  Report export                         1                 10,000
+
+
+Total: TWD 48,500
