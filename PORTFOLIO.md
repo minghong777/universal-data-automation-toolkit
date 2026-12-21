@@ -52,7 +52,7 @@ These outcomes come from the committed fictional samples and the same services t
 - Scanned invoice sample: no fabricated text or table; an explicit warning that pages without a text layer may need OCR.
 - Organizer: renamed copies and folders in a new ZIP; original file bytes unchanged.
 
-Local automated checks: **63 tests passed**. Hosted sample/upload and two-session checks were last documented on 2026-10-22. Details: [VALIDATION.md](VALIDATION.md).
+Local automated checks: **70 tests passed, 0 failures**. Hosted sample/upload and two-session checks were last documented on 2026-10-22. Details: [VALIDATION.md](VALIDATION.md).
 
 ## Why this is relevant to BD, growth, and client roles
 

@@ -6,7 +6,7 @@ Verified locally on Ubuntu with Python 3.12.15 on 2026-10-22. The owner-approved
 
 Command: `.venv/bin/python -m pytest -q`
 
-Result: **63 passed, zero failures**.
+Result: **70 passed, zero failures**.
 
 Coverage includes:
 

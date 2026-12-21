@@ -14,7 +14,7 @@ Reviewed on 2026-10-22. Existing public repository: `minghong777/universal-data-
 
 ## Verification
 
-The automated suite passes **63 tests**. Local browser checks cover samples, uploads, invalid inputs, real downloads, two independent sessions, clearing, removal and rename-confirmation reset. See `VALIDATION.md`.
+The automated suite passes **70 tests**. Local browser checks cover samples, uploads, invalid inputs, real downloads, two independent sessions, clearing, removal and rename-confirmation reset. See `VALIDATION.md`.
 
 The release helper checks current Git candidate bytes and bounded nested sample archives for suspected credentials and personal home paths. `.gitignore` excludes environment secrets, key formats, local credentials, virtual environments, private-data folders and runtime artifacts. Committed samples are fictional. The initial Git history contains only the previously reviewed public project; parent-workspace research/history is not part of it.
 

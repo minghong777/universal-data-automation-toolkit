@@ -9,7 +9,7 @@ This portfolio application helps non-technical operations teams complete common 
 | Staff retype text-based invoices into a spreadsheet | Extract existing PDF text and detected tables; flag pages with no text layer | Fictional invoice: text plus one detected table. Scanned sample: warning only. **OCR is not included** |
 | Attachments have inconsistent names or need simple folder grouping | Preview prefix, find/replace, numbering, and extension or prefix-rule folders, then download a new ZIP | Original files stay unchanged; confirmation is required before download |
 | Users cannot run Python locally | Streamlit workflows with sample mode, upload mode, previews, and downloads | Live demo and local run instructions in the README |
-| A one-off script is hard to trust or reuse | UI-independent modules, pytest coverage, documented limits | 63 automated tests; processing code lives in `toolkit/` |
+| A one-off script is hard to trust or reuse | UI-independent modules, pytest coverage, documented limits | 70 automated tests; 0 failures; processing code lives in `toolkit/` |
 
 ## How to scope a similar operations request
 

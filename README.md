@@ -33,13 +33,14 @@ More captures and capture notes: [docs/screenshots](docs/screenshots/README.md).
 
 ## Verified features
 
-- **Clean & merge** compatible CSV/XLSX files: standardize headers, trim text, remove empty and exact duplicate rows, filter, sort, and preview changes.
-- **Data quality** checks for duplicates, missing cells, and before/after modification counts.
+- **Clean & merge** CSV/XLSX files with automatic UTF-8, UTF-8-SIG, and Big5/CP950 detection, safe Chinese filenames, and interactive bilingual/fuzzy column mapping for slightly different headers.
+- **Operations & column quality** reports cover merge results and column fill rates, with downloadable Markdown and CSV Data Quality Reports.
 - **Convert files** from CSV, one selected Excel worksheet, or compatible flat JSON records to CSV or XLSX.
-- **Extract PDF** existing text and detected tables; flag pages with no text layer. OCR is not included.
+- **Extract PDF** existing text and detected tables, plus structured invoice/receipt fields (number, date, total amount, currency, and tax ID); flag pages with no text layer. OCR is not included.
 - **Organize files** with prefix, find/replace, numbering, and extension or prefix-rule folders, then download a new ZIP.
 - **Safety guards** for size and count limits, filename and path checks, workbook archive checks, formula-like CSV protection, and leading-zero ID preservation by keeping spreadsheet values as text.
 - Every workflow offers **Try with sample data** and **Upload your own files**. No account, API key, paid API, or database is required.
+- Realistic multi-channel samples include Shopify, Shopee, and B2B exports, Taiwan/APAC customers, and an invoice PDF.
 
 The public demo is for non-sensitive test files. Read the [data-handling limitations](docs/PRIVACY.md) before using your own files.
 
@@ -52,7 +53,7 @@ These outcomes use fictional samples and the same services the app uses:
 - The fictional invoice PDF yields existing text and **1 detected table**.
 - A scanned/image-only PDF is flagged because it has no text layer. **OCR is not included.**
 - The file organizer previews prefixes, find/replace, numbering, and folder rules, then downloads a **new ZIP**. Source files stay unchanged.
-- Local automated checks: **63 tests passed**. Details: [VALIDATION.md](VALIDATION.md).
+- Local automated checks: **70 tests passed, 0 failures**. Details: [VALIDATION.md](VALIDATION.md).
 
 ## Architecture
 
@@ -174,7 +175,7 @@ Both modes are enabled by default locally and on Community Cloud. An owner can s
 .venv/bin/python scripts/release_check.py
 ```
 
-The last documented local run was **63 passed, zero failures**. The sample generator regenerates only predefined fictional fixtures under `samples/`. The release check reviews Git candidate files and nested sample archives. Tests rebuild generated fixtures in a temporary directory rather than overwriting committed samples. See [VALIDATION.md](VALIDATION.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md).
+The automated suite passes **70 tests, zero failures**. The sample generator regenerates only predefined fictional fixtures under `samples/`. The release check reviews Git candidate files and nested sample archives. Tests rebuild generated fixtures in a temporary directory rather than overwriting committed samples. See [VALIDATION.md](VALIDATION.md) and [RELEASE_REVIEW.md](docs/RELEASE_REVIEW.md).
 
 Optional real-browser testing uses Playwright:
 
