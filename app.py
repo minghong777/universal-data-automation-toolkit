@@ -1,13 +1,33 @@
 """Run with: streamlit run app.py. No uploaded data is stored globally."""
 from dataclasses import asdict
 from pathlib import Path
+import importlib
 import hashlib
 import os
 import pandas as pd
 import streamlit as st
 from toolkit.safety import ValidationError, validate_batch
-from toolkit.tabular import read_table, read_table_with_meta, sheet_names, columns, merge_tables, align_and_merge_tables, suggest_column_mapping, data_quality_report, clean_table, profile, filter_sort, export_csv, export_excel
-from toolkit.pdf import extract_pdf, preview_pdf
+import toolkit.tabular as _tabular_mod
+if not hasattr(_tabular_mod, 'read_table_with_meta'):
+    _tabular_mod = importlib.reload(_tabular_mod)
+import toolkit.pdf as _pdf_mod
+if not hasattr(_pdf_mod, 'extract_invoice_fields'):
+    _pdf_mod = importlib.reload(_pdf_mod)
+read_table = _tabular_mod.read_table
+read_table_with_meta = _tabular_mod.read_table_with_meta
+sheet_names = _tabular_mod.sheet_names
+columns = _tabular_mod.columns
+merge_tables = _tabular_mod.merge_tables
+align_and_merge_tables = _tabular_mod.align_and_merge_tables
+suggest_column_mapping = _tabular_mod.suggest_column_mapping
+data_quality_report = _tabular_mod.data_quality_report
+clean_table = _tabular_mod.clean_table
+profile = _tabular_mod.profile
+filter_sort = _tabular_mod.filter_sort
+export_csv = _tabular_mod.export_csv
+export_excel = _tabular_mod.export_excel
+extract_pdf = _pdf_mod.extract_pdf
+preview_pdf = _pdf_mod.preview_pdf
 from toolkit.files import plan_files, build_zip, zip_outputs
 from toolkit.downloads import download_markup, image_markup
 from toolkit.session import session_epoch, clear_session, clear_results, pdf_result
