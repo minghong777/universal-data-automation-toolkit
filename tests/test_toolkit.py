@@ -6,12 +6,20 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 from toolkit.safety import ValidationError, safe_name, validate_upload, validate_batch, check_workbook, MAX_FILE
-from toolkit.tabular import read_table, merge_tables, align_and_merge_tables, suggest_column_mapping, data_quality_report, detect_csv_encoding, read_table_with_meta, clean_table, columns, filter_sort, export_csv, export_excel, sheet_names
+from toolkit.tabular import read_table, merge_tables, align_and_merge_tables, suggest_column_mapping, classify_column_mapping, data_quality_report, detect_csv_encoding, read_table_with_meta, clean_table, columns, filter_sort, export_csv, export_excel, sheet_names, display_column_label
 from toolkit.files import plan_files, build_zip, FileOperation
 from toolkit.pdf import extract_pdf
 from generate_samples import generate
 
 ROOT=Path(__file__).resolve().parents[1]
+
+@pytest.mark.parametrize(('source','expected'), [
+    ('channel','Channel'), ('customer_name','Customer Name'), ('page','Page'),
+    ('text','Text'), ('currency','Currency'), ('customer_id','Customer ID'),
+    ('Order ID','Order ID'), ('訂單編號','訂單編號'), ('SKU_ABC','SKU_ABC'),
+])
+def test_display_column_label(source,expected):
+    assert display_column_label(source)==expected
 
 def test_sample_generator_uses_requested_directory(tmp_path):
     destination=tmp_path/'samples'
@@ -57,6 +65,21 @@ def test_incompatible_and_collision():
     with pytest.raises(ValidationError):merge_tables([pd.DataFrame(columns=['a']),pd.DataFrame(columns=['b'])])
     with pytest.raises(ValidationError):columns(['Customer Name','customer-name'])
     with pytest.raises(ValidationError):filter_sort(pd.DataFrame({'n':[1]}),'n','greater than','abc')
+
+def test_mapping_edit_collision_and_disjoint_columns():
+    left=pd.DataFrame({'a':[1]}); right=pd.DataFrame({'b':[2]})
+    merged=align_and_merge_tables([left,right],[{'a':'shared'},{'b':'shared'}])
+    assert merged.to_dict('records')==[{'shared':1},{'shared':2}]
+    with pytest.raises(ValidationError,match='duplicate destination'):
+        align_and_merge_tables([pd.DataFrame({'a':[1],'b':[2]})],[{'a':'same','b':'same'}])
+
+def test_filter_with_no_matches_is_valid_empty_result():
+    result=filter_sort(pd.DataFrame({'name':['A']}),'name','equals','missing')
+    assert result.empty and result.columns.tolist()==['name']
+
+def test_empty_csv_has_specific_validation_error():
+    with pytest.raises(ValidationError,match='empty'):
+        read_table('empty.csv',b'')
 
 def test_reordered_merge():
     result=merge_tables([pd.DataFrame({'a':[1],'b':[2]}),pd.DataFrame({'b':[4],'a':[3]})])
@@ -143,6 +166,27 @@ def test_bilingual_fuzzy_mapping_and_aligned_merge():
     merged=align_and_merge_tables([left,right],mapping)
     assert merged.columns.tolist()==['order_id','customer_name','amount']
     assert merged['order_id'].tolist()==['001','002']
+
+@pytest.mark.parametrize(('source','target','suggested','expected'), [
+    ('Order ID','order_id','order_id','Standardized (case/spacing)'),
+    ('訂單編號','order_id','order_id','Known alias'),
+    ('Order Ident','order_id','order_id','Fuzzy match'),
+    ('custom_field','custom_field','custom_field','Unchanged'),
+    ('Order ID','special_order','order_id','Edited by you'),
+])
+def test_column_mapping_classification(source,target,suggested,expected):
+    assert classify_column_mapping(source,target,suggested=suggested)==expected
+
+def test_specific_import_and_single_merge_errors():
+    with pytest.raises(ValidationError,match='Malformed CSV'):
+        read_table('broken.csv',b'name,comment\nA,"unfinished')
+    with pytest.raises(ValidationError,match='Nested JSON'):
+        read_table('nested.json',b'[{"customer":{"name":"A"}}]')
+    with pytest.raises(ValidationError,match='at least two files'):
+        merge_tables([pd.DataFrame({'a':[1]})])
+    with pytest.raises(ValidationError,match='PDF signature'):
+        extract_pdf('renamed.pdf',b'This is a text file, not a PDF.')
+
 
 def test_data_quality_report_markdown_and_csv():
     before=pd.DataFrame({'name':['A',None],'amount':['1','2']}); after=before.dropna()

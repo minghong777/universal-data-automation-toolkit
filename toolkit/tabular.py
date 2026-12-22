@@ -17,6 +17,14 @@ from .safety import ValidationError, validate_upload, check_workbook
 MAX_ROWS = 100_000
 MAX_COLUMNS = 200
 
+def display_column_label(value: str) -> str:
+    """Prettify lowercase ASCII display labels without changing source headers."""
+    value = str(value)
+    if not re.fullmatch(r'[a-z]+(?:[_ ]+[a-z]+)*', value):
+        return value
+    return ' '.join('ID' if word == 'id' else word.capitalize()
+                    for word in re.split(r'[_ ]+', value.strip()))
+
 ALIASES = {
     'order_id': ['order id','order_id','訂單編號','訂單號碼','訂單'],
     'order_date': ['order date','date','日期','訂單日期'],
@@ -110,6 +118,7 @@ def read_table(name: str, data: bytes, sheet: str | None = None) -> pd.DataFrame
             return _frame(header,rows)
         finally: wb.close()
     except ValidationError: raise
+    except csv.Error as e: raise ValidationError('Malformed CSV: check the quoting and make sure every row has the same number of columns.') from e
     except Exception as e:
         raise ValidationError('Could not read file. Check its format, encoding and structure.') from e
 
@@ -124,6 +133,7 @@ def sheet_names(name, data):
 
 def merge_tables(frames):
     if not frames: raise ValidationError('No tables selected.')
+    if len(frames) == 1: raise ValidationError('Select at least two files to merge. One file can still be cleaned in the Clean & merge workflow.')
     expected=list(frames[0].columns)
     if any(set(f.columns)!=set(expected) for f in frames):
         raise ValidationError('Merge requires identical column names. Standardize headers or select compatible files.')
@@ -155,6 +165,23 @@ def suggest_column_mapping(frames):
                 for key,v in list(local.items()):
                     if v==val: local[key]=columns([key])[0]
     return mapping
+
+def classify_column_mapping(source, target, *, suggested=None):
+    """Describe why a source header maps to its destination for the UI."""
+    if suggested is not None and str(target) != str(suggested):
+        return 'Edited by you'
+    if str(source) == str(target):
+        return 'Unchanged'
+    try:
+        if columns([source])[0] == str(target):
+            return 'Standardized (case/spacing)'
+    except ValidationError:
+        pass
+    normalized = _norm_header(source)
+    aliases = {_norm_header(alias) for values in ALIASES.values() for alias in values}
+    if normalized in aliases:
+        return 'Known alias'
+    return 'Fuzzy match'
 
 def align_and_merge_tables(frames, mapping=None):
     if not frames: raise ValidationError('No tables selected.')

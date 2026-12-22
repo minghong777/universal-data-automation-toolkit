@@ -53,7 +53,7 @@ These outcomes use fictional samples and the same services the app uses:
 - The fictional invoice PDF yields existing text and **1 detected table**.
 - A scanned/image-only PDF is flagged because it has no text layer. **OCR is not included.**
 - The file organizer previews prefixes, find/replace, numbering, and folder rules, then downloads a **new ZIP**. Source files stay unchanged.
-- Local automated checks: **70 tests passed, 0 failures**. Details: [VALIDATION.md](VALIDATION.md).
+- Local automated checks: **88 tests passed, 0 failures**. Details: [VALIDATION.md](VALIDATION.md).
 
 ## Architecture
 
