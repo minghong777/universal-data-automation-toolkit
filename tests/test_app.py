@@ -1,4 +1,5 @@
 from pathlib import Path
+import ast
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -6,6 +7,67 @@ APP=Path(__file__).resolve().parents[1]/'app.py'
 WORKFLOWS=['Clean & merge','Convert files','Extract PDF','Organize files']
 SAMPLE='Try with sample data'
 UPLOAD='Upload your own files'
+
+def test_reload_guards_cover_every_bound_module_attribute():
+    tree=ast.parse(APP.read_text())
+    modules={"_tabular_mod","_pdf_mod"}
+    bound={module:set() for module in modules}
+    checked={module:set() for module in modules}
+
+    def module_attribute(node):
+        """Return (module name, attribute) for module.attr expressions."""
+        if (isinstance(node,ast.Attribute) and isinstance(node.value,ast.Name)
+                and node.value.id in modules):
+            return node.value.id,node.attr
+        return None
+
+    for node in ast.walk(tree):
+        # Count every access, including standalone expressions and RHS values.
+        if isinstance(node,ast.Attribute):
+            access=module_attribute(node)
+            if access:
+                bound[access[0]].add(access[1])
+
+        if not (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                and node.func.id=='hasattr' and len(node.args)==2):
+            continue
+        module_arg,name_arg=node.args
+        if not (isinstance(module_arg,ast.Name) and module_arg.id in modules):
+            continue
+        module=module_arg.id
+        if isinstance(name_arg,ast.Constant) and isinstance(name_arg.value,str):
+            checked[module].add(name_arg.value)
+            continue
+
+        # Handle all(hasattr(_mod, name) for name in CONSTANT_TUPLE) guards.
+        parent=next((candidate for candidate in ast.walk(tree)
+                     if isinstance(candidate,ast.GeneratorExp)
+                     and any(child is node for child in ast.walk(candidate))),None)
+        if parent is None:
+            continue
+        elt=node.args[1]
+        if not isinstance(elt,ast.Name):
+            continue
+        for generator in parent.generators:
+            if not (isinstance(generator.target,ast.Name) and generator.target.id==elt.id):
+                continue
+            iterable=generator.iter
+            if isinstance(iterable,ast.Name):
+                iterable=next((assignment.value for assignment in ast.walk(tree)
+                               if isinstance(assignment,ast.Assign)
+                               and any(isinstance(target,ast.Name) and target.id==generator.iter.id
+                                       for target in assignment.targets)),None)
+            if isinstance(iterable,(ast.Tuple,ast.List)):
+                checked[module].update(item.value for item in iterable.elts
+                                       if isinstance(item,ast.Constant) and isinstance(item.value,str))
+            break
+
+    assert bound["_tabular_mod"]
+    assert bound["_pdf_mod"]
+    assert "classify_column_mapping" in bound["_tabular_mod"]
+    assert "extract_pdf" in bound["_pdf_mod"]
+    assert bound["_tabular_mod"] <= checked["_tabular_mod"]
+    assert bound["_pdf_mod"] <= checked["_pdf_mod"]
 
 def source(app):
     return next(widget for widget in app.radio if widget.label=='Choose your data')

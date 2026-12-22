@@ -7,10 +7,17 @@ import pandas as pd
 import streamlit as st
 from toolkit.safety import ValidationError, validate_batch
 import toolkit.tabular as _tabular_mod
-if not hasattr(_tabular_mod, 'read_table_with_meta'):
+_TABULAR_REQUIRED = (
+    'read_table', 'read_table_with_meta', 'sheet_names', 'columns', 'merge_tables',
+    'align_and_merge_tables', 'suggest_column_mapping', 'classify_column_mapping',
+    'display_column_label', 'data_quality_report', 'clean_table', 'profile',
+    'filter_sort', 'export_csv', 'export_excel',
+)
+if not all(hasattr(_tabular_mod, name) for name in _TABULAR_REQUIRED):
     _tabular_mod = importlib.reload(_tabular_mod)
 import toolkit.pdf as _pdf_mod
-if not hasattr(_pdf_mod, 'extract_invoice_fields'):
+_PDF_REQUIRED = ('extract_pdf', 'preview_pdf', 'extract_invoice_fields')
+if not all(hasattr(_pdf_mod, name) for name in _PDF_REQUIRED):
     _pdf_mod = importlib.reload(_pdf_mod)
 read_table = _tabular_mod.read_table
 read_table_with_meta = _tabular_mod.read_table_with_meta
